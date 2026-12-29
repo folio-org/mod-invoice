@@ -88,6 +88,7 @@ import org.folio.services.voucher.BatchVoucherGenerateServiceTest;
 import org.folio.services.voucher.UploadBatchVoucherExportServiceTest;
 import org.folio.verticles.CancelledJobConsumerVerticleTest;
 import org.folio.verticles.DataImportConsumerVerticleTest;
+import org.folio.verticles.MixedVersionConsumersTest;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Nested;
@@ -425,6 +426,9 @@ public class ApiTestSuite {
 
   @Nested
   class CancelledJobConsumerVerticleTestNested extends CancelledJobConsumerVerticleTest {}
+
+  @Nested
+  class MixedVersionConsumersTestNested extends MixedVersionConsumersTest {}
 
   @Nested
   class InvoiceLineUtilsTestNested extends InvoiceLineUtilsTest {}
