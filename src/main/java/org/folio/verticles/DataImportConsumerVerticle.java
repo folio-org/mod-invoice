@@ -9,9 +9,11 @@ import org.folio.kafka.GlobalLoadSensor;
 import org.folio.kafka.KafkaConfig;
 import org.folio.kafka.KafkaConsumerWrapper;
 import org.folio.kafka.KafkaTopicNameHelper;
+import org.folio.kafka.OffsetResetStrategy;
 import org.folio.kafka.SubscriptionDefinition;
+import org.folio.kafka.services.ModuleIdResolver;
 import org.folio.processing.events.EventManager;
-import org.folio.processing.events.utils.PomReaderUtil;
+import org.folio.rest.tools.utils.ModuleName;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
@@ -67,9 +69,11 @@ public class DataImportConsumerVerticle extends AbstractVerticle {
       .globalLoadSensor(GLOBAL_LOAD_SENSOR)
       .subscriptionDefinition(subscriptionDefinition)
       .groupInstanceId(getClass().getSimpleName() + "-" + UUID.randomUUID())
+      .autoOffsetReset(OffsetResetStrategy.EARLIEST)
       .build();
 
-    consumerWrapper.start(dataImportKafkaHandler, PomReaderUtil.INSTANCE.constructModuleVersionAndVersion(PomReaderUtil.INSTANCE.getModuleName(), PomReaderUtil.INSTANCE.getVersion()))
+    var moduleId = ModuleIdResolver.resolve("mod-invoice", ModuleName.getModuleVersion());
+    consumerWrapper.start(dataImportKafkaHandler, moduleId, moduleId)
       .onComplete(startPromise);
   }
 

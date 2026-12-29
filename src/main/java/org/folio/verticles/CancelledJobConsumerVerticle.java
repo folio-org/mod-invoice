@@ -13,8 +13,9 @@ import org.folio.kafka.GlobalLoadSensor;
 import org.folio.kafka.KafkaConfig;
 import org.folio.kafka.KafkaConsumerWrapper;
 import org.folio.kafka.KafkaTopicNameHelper;
+import org.folio.kafka.OffsetResetStrategy;
 import org.folio.kafka.SubscriptionDefinition;
-import org.folio.processing.events.utils.PomReaderUtil;
+import org.folio.kafka.services.ModuleIdResolver;
 import org.folio.rest.jaxrs.model.Event;
 import org.folio.rest.tools.utils.ModuleName;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -70,9 +71,10 @@ public class CancelledJobConsumerVerticle extends AbstractVerticle {
       .globalLoadSensor(new GlobalLoadSensor())
       .subscriptionDefinition(subscriptionDefinition)
       .groupInstanceId(getGroupInstanceId())
+      .autoOffsetReset(OffsetResetStrategy.EARLIEST)
       .build();
 
-    consumerWrapper.start(this::handle, moduleName)
+    consumerWrapper.start(this::handle, moduleName, getModuleId())
       .onSuccess(v -> logger.info("start:: CancelledJobExecutionConsumerVerticle verticle was started, consumer group: '{}'", groupName))
       .onFailure(e -> logger.error("start:: Failed to start CancelledJobExecutionConsumerVerticle verticle", e))
       .onComplete(startPromise);
@@ -86,9 +88,11 @@ public class CancelledJobConsumerVerticle extends AbstractVerticle {
    * @return unique module name string.
    */
   private String getModuleName() {
-    return PomReaderUtil.INSTANCE
-      .constructModuleVersionAndVersion(ModuleName.getModuleName(), ModuleName.getModuleVersion())
-      + "-" + UUID.randomUUID();
+    return getModuleId() + "-" + UUID.randomUUID();
+  }
+
+  private String getModuleId() {
+    return ModuleIdResolver.resolve("mod-invoice", ModuleName.getModuleVersion());
   }
 
   private String getGroupInstanceId() {
